@@ -1,0 +1,52 @@
+{
+  "id": "wordpress-user-enum",
+  "info": {
+    "name": "WordPress expõe usuários pela REST API",
+    "severity": "medium",
+    "cwe": "CWE-200",
+    "tags": [
+      "wordpress",
+      "enum"
+    ],
+    "description": "/wp-json/wp/v2/users lista nomes de usuário, facilitando ataques de força bruta e engenharia social.",
+    "remediation": "Restrinja o endpoint de usuários a requisições autenticadas.",
+    "references": [
+      "https://cwe.mitre.org/data/definitions/200.html"
+    ]
+  },
+  "requests": [
+    {
+      "method": "GET",
+      "path": [
+        "{{BaseURL}}/wp-json/wp/v2/users"
+      ],
+      "matchers-condition": "and",
+      "matchers": [
+        {
+          "type": "status",
+          "status": [
+            200
+          ]
+        },
+        {
+          "type": "regex",
+          "regex": [
+            "\\\"slug\\\"\\s*:\\s*\\\"[^\\\"]+\\\"",
+            "\\\"id\\\"\\s*:\\s*\\d+"
+          ],
+          "condition": "and"
+        }
+      ],
+      "extractors": [
+        {
+          "type": "regex",
+          "name": "usuarios",
+          "regex": [
+            "\\\"slug\\\"\\s*:\\s*\\\"([^\\\"]+)\\\""
+          ],
+          "group": 1
+        }
+      ]
+    }
+  ]
+}

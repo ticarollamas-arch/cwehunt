@@ -1,0 +1,48 @@
+{
+  "id": "cors-origin-reflection",
+  "info": {
+    "name": "CORS reflete Origin arbitrária com credenciais",
+    "severity": "high",
+    "cwe": "CWE-942",
+    "tags": [
+      "cors",
+      "misconfig"
+    ],
+    "description": "O servidor devolve a Origin enviada em Access-Control-Allow-Origin junto com Allow-Credentials: true. Um site malicioso pode ler respostas autenticadas da vítima.",
+    "remediation": "Use lista fixa de origens confiáveis; nunca reflita a Origin recebida com credenciais.",
+    "references": [
+      "https://cwe.mitre.org/data/definitions/942.html"
+    ]
+  },
+  "requests": [
+    {
+      "method": "GET",
+      "path": [
+        "{{BaseURL}}",
+        "{{BaseURL}}/api/",
+        "{{BaseURL}}/api/user"
+      ],
+      "matchers-condition": "and",
+      "matchers": [
+        {
+          "type": "regex",
+          "part": "access-control-allow-origin",
+          "regex": [
+            "^https://{{randstr}}\\.cwehunt-test\\.invalid$"
+          ]
+        },
+        {
+          "type": "regex",
+          "part": "access-control-allow-credentials",
+          "regex": [
+            "(?i)^true$"
+          ]
+        }
+      ],
+      "headers": {
+        "Origin": "https://{{randstr}}.cwehunt-test.invalid"
+      },
+      "soft404-check": false
+    }
+  ]
+}

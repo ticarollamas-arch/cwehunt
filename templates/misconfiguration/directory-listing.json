@@ -1,0 +1,47 @@
+{
+  "id": "directory-listing",
+  "info": {
+    "name": "Listagem de diretório habilitada",
+    "severity": "low",
+    "cwe": "CWE-548",
+    "tags": [
+      "misconfig",
+      "listing"
+    ],
+    "description": "O servidor lista o conteúdo de diretórios, expondo arquivos que não deveriam ser descobertos.",
+    "remediation": "Desative autoindex (nginx) / Options -Indexes (Apache).",
+    "references": [
+      "https://cwe.mitre.org/data/definitions/548.html"
+    ]
+  },
+  "requests": [
+    {
+      "method": "GET",
+      "path": [
+        "{{BaseURL}}/",
+        "{{BaseURL}}/uploads/",
+        "{{BaseURL}}/files/",
+        "{{BaseURL}}/backup/",
+        "{{BaseURL}}/static/"
+      ],
+      "matchers-condition": "and",
+      "matchers": [
+        {
+          "type": "status",
+          "status": [
+            200
+          ]
+        },
+        {
+          "type": "regex",
+          "regex": [
+            "<title>Index of /",
+            "Directory listing for /",
+            "<h1>Index of /"
+          ]
+        }
+      ],
+      "soft404-check": true
+    }
+  ]
+}

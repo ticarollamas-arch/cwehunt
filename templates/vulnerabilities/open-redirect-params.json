@@ -1,0 +1,49 @@
+{
+  "id": "open-redirect-params",
+  "info": {
+    "name": "Possível open redirect em parâmetro",
+    "severity": "medium",
+    "cwe": "CWE-601",
+    "tags": [
+      "redirect"
+    ],
+    "description": "Um parâmetro de URL redireciona para domínio externo arbitrário — útil em phishing e roubo de tokens OAuth.",
+    "remediation": "Aceite só caminhos relativos ou uma lista de domínios permitidos.",
+    "references": [
+      "https://cwe.mitre.org/data/definitions/601.html"
+    ]
+  },
+  "requests": [
+    {
+      "method": "GET",
+      "path": [
+        "{{BaseURL}}/?next=https://{{randstr}}.cwehunt-test.invalid",
+        "{{BaseURL}}/?redirect=https://{{randstr}}.cwehunt-test.invalid",
+        "{{BaseURL}}/?url=https://{{randstr}}.cwehunt-test.invalid",
+        "{{BaseURL}}/?returnTo=https://{{randstr}}.cwehunt-test.invalid",
+        "{{BaseURL}}/login?next=https://{{randstr}}.cwehunt-test.invalid"
+      ],
+      "matchers-condition": "and",
+      "matchers": [
+        {
+          "type": "status",
+          "status": [
+            301,
+            302,
+            303,
+            307,
+            308
+          ]
+        },
+        {
+          "type": "regex",
+          "part": "location",
+          "regex": [
+            "^(https?:)?//{{randstr}}\\.cwehunt-test\\.invalid"
+          ]
+        }
+      ],
+      "soft404-check": false
+    }
+  ]
+}

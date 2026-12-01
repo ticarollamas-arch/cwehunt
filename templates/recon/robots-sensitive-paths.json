@@ -1,0 +1,50 @@
+{
+  "id": "robots-sensitive-paths",
+  "info": {
+    "name": "robots.txt aponta caminhos sensíveis",
+    "severity": "info",
+    "cwe": "CWE-200",
+    "tags": [
+      "recon",
+      "robots"
+    ],
+    "description": "O robots.txt lista caminhos que o site quer esconder — muitas vezes painéis e áreas internas.",
+    "remediation": "Não use robots.txt para esconder áreas sensíveis; proteja-as com autenticação.",
+    "references": [
+      "https://cwe.mitre.org/data/definitions/200.html"
+    ]
+  },
+  "requests": [
+    {
+      "method": "GET",
+      "path": [
+        "{{RootURL}}/robots.txt"
+      ],
+      "matchers-condition": "and",
+      "matchers": [
+        {
+          "type": "status",
+          "status": [
+            200
+          ]
+        },
+        {
+          "type": "regex",
+          "regex": [
+            "(?im)^disallow:\\s*/\\S*(admin|internal|backup|private|api|config|staging|debug)"
+          ]
+        }
+      ],
+      "extractors": [
+        {
+          "type": "regex",
+          "name": "caminhos",
+          "regex": [
+            "(?im)^disallow:\\s*(\\S+)"
+          ],
+          "group": 1
+        }
+      ]
+    }
+  ]
+}

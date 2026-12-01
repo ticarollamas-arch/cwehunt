@@ -1,0 +1,48 @@
+{
+  "id": "graphql-introspection",
+  "info": {
+    "name": "GraphQL com introspecção habilitada",
+    "severity": "low",
+    "cwe": "CWE-200",
+    "tags": [
+      "graphql",
+      "api"
+    ],
+    "description": "A introspecção revela todo o schema da API (tipos, queries, mutations), incluindo operações não documentadas.",
+    "remediation": "Desative introspecção em produção.",
+    "references": [
+      "https://cwe.mitre.org/data/definitions/200.html"
+    ]
+  },
+  "requests": [
+    {
+      "method": "POST",
+      "path": [
+        "{{BaseURL}}/graphql",
+        "{{BaseURL}}/api/graphql"
+      ],
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": "{\"query\":\"query{__schema{queryType{name}}}\"}",
+      "matchers-condition": "and",
+      "matchers": [
+        {
+          "type": "status",
+          "status": [
+            200
+          ]
+        },
+        {
+          "type": "word",
+          "words": [
+            "\"__schema\"",
+            "\"queryType\""
+          ],
+          "condition": "and"
+        }
+      ]
+    }
+  ],
+  "intrusive": true
+}

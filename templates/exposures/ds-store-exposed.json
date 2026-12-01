@@ -1,0 +1,40 @@
+{
+  "id": "ds-store-exposed",
+  "info": {
+    "name": "Arquivo .DS_Store exposto",
+    "severity": "low",
+    "cwe": "CWE-538",
+    "tags": [
+      "exposure",
+      "macos"
+    ],
+    "description": "O .DS_Store revela nomes de arquivos e pastas do diretório, ajudando a achar conteúdo escondido.",
+    "remediation": "Remova arquivos .DS_Store do deploy e bloqueie-os no servidor.",
+    "references": [
+      "https://cwe.mitre.org/data/definitions/538.html"
+    ]
+  },
+  "requests": [
+    {
+      "method": "GET",
+      "path": [
+        "{{BaseURL}}/.DS_Store"
+      ],
+      "matchers-condition": "and",
+      "matchers": [
+        {
+          "type": "status",
+          "status": [
+            200
+          ]
+        },
+        {
+          "type": "regex",
+          "regex": [
+            "^\\x00\\x00\\x00\\x01Bud1"
+          ]
+        }
+      ]
+    }
+  ]
+}

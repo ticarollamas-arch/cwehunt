@@ -1,0 +1,4 @@
+# um host por linha. *.dominio = subdomínios. -host = exclusão
+# exemplo.com
+# *.exemplo.com
+# -admin.exemplo.com

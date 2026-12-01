@@ -1,0 +1,53 @@
+{
+  "id": "git-config-exposed",
+  "info": {
+    "name": "Repositório .git exposto",
+    "severity": "high",
+    "cwe": "CWE-538",
+    "tags": [
+      "exposure",
+      "git",
+      "config"
+    ],
+    "description": "O diretório .git está acessível. Isso permite reconstruir o código-fonte e o histórico, muitas vezes com segredos.",
+    "remediation": "Bloqueie o acesso a /.git no servidor web e remova o diretório da raiz pública.",
+    "references": [
+      "https://cwe.mitre.org/data/definitions/538.html"
+    ]
+  },
+  "requests": [
+    {
+      "method": "GET",
+      "path": [
+        "{{BaseURL}}/.git/config"
+      ],
+      "matchers-condition": "and",
+      "matchers": [
+        {
+          "type": "status",
+          "status": [
+            200
+          ]
+        },
+        {
+          "type": "regex",
+          "regex": [
+            "^\\[core\\]",
+            "repositoryformatversion"
+          ],
+          "condition": "and"
+        }
+      ],
+      "extractors": [
+        {
+          "type": "regex",
+          "name": "remote",
+          "regex": [
+            "url\\s*=\\s*(\\S+)"
+          ],
+          "group": 1
+        }
+      ]
+    }
+  ]
+}

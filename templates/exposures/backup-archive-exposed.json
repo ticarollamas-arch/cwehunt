@@ -1,0 +1,57 @@
+{
+  "id": "backup-archive-exposed",
+  "info": {
+    "name": "Backup compactado acessível",
+    "severity": "high",
+    "cwe": "CWE-530",
+    "tags": [
+      "exposure",
+      "backup"
+    ],
+    "description": "Arquivo de backup acessível; pode conter código-fonte, banco de dados ou credenciais.",
+    "remediation": "Retire backups da raiz pública e guarde-os fora do servidor web.",
+    "references": [
+      "https://cwe.mitre.org/data/definitions/530.html"
+    ]
+  },
+  "requests": [
+    {
+      "method": "GET",
+      "path": [
+        "{{BaseURL}}/backup.zip",
+        "{{BaseURL}}/site.zip",
+        "{{BaseURL}}/www.zip",
+        "{{BaseURL}}/{{Host}}.zip",
+        "{{BaseURL}}/backup.tar.gz",
+        "{{BaseURL}}/backup.sql",
+        "{{BaseURL}}/dump.sql",
+        "{{BaseURL}}/database.sql"
+      ],
+      "matchers-condition": "and",
+      "matchers": [
+        {
+          "type": "status",
+          "status": [
+            200
+          ]
+        },
+        {
+          "type": "regex",
+          "part": "content-type",
+          "regex": [
+            "zip|gzip|x-tar|octet-stream|sql"
+          ]
+        },
+        {
+          "type": "word",
+          "part": "body",
+          "words": [
+            "<html",
+            "<!doctype"
+          ],
+          "negative": true
+        }
+      ]
+    }
+  ]
+}

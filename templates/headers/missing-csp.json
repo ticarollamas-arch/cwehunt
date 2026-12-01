@@ -1,0 +1,49 @@
+{
+  "id": "missing-csp",
+  "info": {
+    "name": "Content-Security-Policy ausente",
+    "severity": "info",
+    "cwe": "CWE-693",
+    "tags": [
+      "headers",
+      "xss"
+    ],
+    "description": "Sem CSP, qualquer XSS encontrado tem impacto máximo.",
+    "remediation": "Defina uma Content-Security-Policy restritiva (default-src 'self').",
+    "references": [
+      "https://cwe.mitre.org/data/definitions/693.html"
+    ]
+  },
+  "requests": [
+    {
+      "method": "GET",
+      "path": [
+        "{{BaseURL}}"
+      ],
+      "matchers-condition": "and",
+      "matchers": [
+        {
+          "type": "status",
+          "status": [
+            200
+          ]
+        },
+        {
+          "type": "word",
+          "part": "content-type",
+          "words": [
+            "text/html"
+          ]
+        },
+        {
+          "type": "word",
+          "part": "header",
+          "words": [
+            "content-security-policy"
+          ],
+          "negative": true
+        }
+      ]
+    }
+  ]
+}

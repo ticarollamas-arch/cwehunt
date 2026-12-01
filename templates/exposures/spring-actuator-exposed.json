@@ -1,0 +1,48 @@
+{
+  "id": "spring-actuator-exposed",
+  "info": {
+    "name": "Spring Boot Actuator exposto",
+    "severity": "high",
+    "cwe": "CWE-215",
+    "tags": [
+      "spring",
+      "exposure",
+      "debug"
+    ],
+    "description": "Endpoints do Actuator expostos podem vazar variáveis de ambiente, configurações e até dumps de memória.",
+    "remediation": "Exponha só /health e /info, e proteja o restante com autenticação.",
+    "references": [
+      "https://cwe.mitre.org/data/definitions/215.html"
+    ]
+  },
+  "requests": [
+    {
+      "method": "GET",
+      "path": [
+        "{{BaseURL}}/actuator/env",
+        "{{BaseURL}}/env",
+        "{{BaseURL}}/actuator/configprops",
+        "{{BaseURL}}/actuator/heapdump"
+      ],
+      "matchers-condition": "and",
+      "matchers": [
+        {
+          "type": "status",
+          "status": [
+            200
+          ]
+        },
+        {
+          "type": "word",
+          "words": [
+            "propertySources",
+            "activeProfiles",
+            "\"beans\"",
+            "JAVA PROFILE"
+          ],
+          "condition": "or"
+        }
+      ]
+    }
+  ]
+}

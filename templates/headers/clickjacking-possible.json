@@ -1,0 +1,50 @@
+{
+  "id": "clickjacking-possible",
+  "info": {
+    "name": "Página pode ser embutida em iframe (clickjacking)",
+    "severity": "low",
+    "cwe": "CWE-1021",
+    "tags": [
+      "headers",
+      "clickjacking"
+    ],
+    "description": "Sem X-Frame-Options nem frame-ancestors, a página pode ser carregada em iframe de outro site.",
+    "remediation": "Envie X-Frame-Options: DENY ou CSP frame-ancestors 'none'.",
+    "references": [
+      "https://cwe.mitre.org/data/definitions/1021.html"
+    ]
+  },
+  "requests": [
+    {
+      "method": "GET",
+      "path": [
+        "{{BaseURL}}"
+      ],
+      "matchers-condition": "and",
+      "matchers": [
+        {
+          "type": "status",
+          "status": [
+            200
+          ]
+        },
+        {
+          "type": "word",
+          "part": "content-type",
+          "words": [
+            "text/html"
+          ]
+        },
+        {
+          "type": "word",
+          "part": "header",
+          "words": [
+            "x-frame-options",
+            "frame-ancestors"
+          ],
+          "negative": true
+        }
+      ]
+    }
+  ]
+}

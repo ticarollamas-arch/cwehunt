@@ -1,0 +1,65 @@
+{
+  "id": "phpinfo-exposed",
+  "info": {
+    "name": "Página phpinfo() exposta",
+    "severity": "medium",
+    "cwe": "CWE-200",
+    "tags": [
+      "exposure",
+      "php",
+      "debug"
+    ],
+    "description": "phpinfo() revela versão do PHP, módulos, caminhos internos e variáveis de ambiente.",
+    "remediation": "Remova arquivos de diagnóstico do ambiente de produção.",
+    "references": [
+      "https://cwe.mitre.org/data/definitions/200.html"
+    ]
+  },
+  "requests": [
+    {
+      "method": "GET",
+      "path": [
+        "{{BaseURL}}/phpinfo.php",
+        "{{BaseURL}}/info.php",
+        "{{BaseURL}}/test.php",
+        "{{BaseURL}}/php.php"
+      ],
+      "matchers-condition": "and",
+      "matchers": [
+        {
+          "type": "status",
+          "status": [
+            200
+          ]
+        },
+        {
+          "type": "word",
+          "words": [
+            "PHP Version",
+            "phpinfo()"
+          ],
+          "condition": "or"
+        },
+        {
+          "type": "word",
+          "words": [
+            "<title>PHP",
+            "Zend Engine"
+          ],
+          "condition": "or"
+        }
+      ],
+      "extractors": [
+        {
+          "type": "regex",
+          "name": "php",
+          "regex": [
+            "PHP Version\\s*</t[dh]>\\s*<td[^>]*>\\s*([\\d.]+)",
+            "PHP Version ([\\d.]+)"
+          ],
+          "group": 1
+        }
+      ]
+    }
+  ]
+}

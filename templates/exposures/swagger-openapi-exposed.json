@@ -1,0 +1,56 @@
+{
+  "id": "swagger-openapi-exposed",
+  "info": {
+    "name": "Documentação Swagger/OpenAPI exposta",
+    "severity": "low",
+    "cwe": "CWE-200",
+    "tags": [
+      "api",
+      "exposure",
+      "swagger"
+    ],
+    "description": "A especificação da API está pública: lista endpoints, parâmetros e às vezes rotas internas — ótimo ponto de partida para testar IDOR/BOLA.",
+    "remediation": "Restrinja a documentação a ambientes internos ou exija autenticação.",
+    "references": [
+      "https://cwe.mitre.org/data/definitions/200.html"
+    ]
+  },
+  "requests": [
+    {
+      "method": "GET",
+      "path": [
+        "{{BaseURL}}/swagger.json",
+        "{{BaseURL}}/openapi.json",
+        "{{BaseURL}}/v2/api-docs",
+        "{{BaseURL}}/v3/api-docs",
+        "{{BaseURL}}/api/swagger.json",
+        "{{BaseURL}}/api-docs"
+      ],
+      "matchers-condition": "and",
+      "matchers": [
+        {
+          "type": "status",
+          "status": [
+            200
+          ]
+        },
+        {
+          "type": "regex",
+          "regex": [
+            "\\\"(swagger|openapi)\\\"\\s*:\\s*\\\"\\d"
+          ]
+        }
+      ],
+      "extractors": [
+        {
+          "type": "regex",
+          "name": "versao_spec",
+          "regex": [
+            "\\\"(?:swagger|openapi)\\\"\\s*:\\s*\\\"([\\d.]+)\\\""
+          ],
+          "group": 1
+        }
+      ]
+    }
+  ]
+}

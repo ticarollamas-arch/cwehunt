@@ -1,0 +1,45 @@
+{
+  "id": "missing-hsts",
+  "info": {
+    "name": "HSTS ausente",
+    "severity": "info",
+    "cwe": "CWE-319",
+    "tags": [
+      "headers",
+      "tls"
+    ],
+    "description": "Sem Strict-Transport-Security o navegador aceita downgrade para HTTP em redes hostis.",
+    "remediation": "Envie Strict-Transport-Security: max-age=31536000; includeSubDomains.",
+    "references": [
+      "https://cwe.mitre.org/data/definitions/319.html"
+    ]
+  },
+  "requests": [
+    {
+      "method": "GET",
+      "path": [
+        "{{BaseURL}}"
+      ],
+      "matchers-condition": "and",
+      "matchers": [
+        {
+          "type": "status",
+          "status": [
+            200,
+            301,
+            302,
+            403
+          ]
+        },
+        {
+          "type": "word",
+          "part": "header",
+          "words": [
+            "strict-transport-security"
+          ],
+          "negative": true
+        }
+      ]
+    }
+  ]
+}

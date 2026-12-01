@@ -1,0 +1,47 @@
+{
+  "id": "cookie-without-secure-httponly",
+  "info": {
+    "name": "Cookie sem Secure ou HttpOnly",
+    "severity": "low",
+    "cwe": "CWE-1004",
+    "tags": [
+      "cookies",
+      "headers"
+    ],
+    "description": "Cookies sem HttpOnly podem ser lidos por JavaScript (agravando XSS); sem Secure podem trafegar em HTTP.",
+    "remediation": "Defina Secure; HttpOnly; SameSite=Lax (ou Strict) em cookies de sessão.",
+    "references": [
+      "https://cwe.mitre.org/data/definitions/1004.html"
+    ]
+  },
+  "requests": [
+    {
+      "method": "GET",
+      "path": [
+        "{{BaseURL}}"
+      ],
+      "matchers-condition": "and",
+      "matchers": [
+        {
+          "type": "regex",
+          "part": "header",
+          "regex": [
+            "(?im)^set-cookie:(?!.*;\\s*httponly).*$",
+            "(?im)^set-cookie:(?!.*;\\s*secure).*$"
+          ]
+        }
+      ],
+      "extractors": [
+        {
+          "type": "regex",
+          "name": "cookie",
+          "part": "header",
+          "regex": [
+            "(?im)^set-cookie:\\s*([^=;\\s]+)="
+          ],
+          "group": 1
+        }
+      ]
+    }
+  ]
+}

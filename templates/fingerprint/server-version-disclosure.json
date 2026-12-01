@@ -1,0 +1,47 @@
+{
+  "id": "server-version-disclosure",
+  "info": {
+    "name": "Versão do servidor revelada nos headers",
+    "severity": "info",
+    "cwe": "CWE-200",
+    "tags": [
+      "fingerprint",
+      "headers"
+    ],
+    "description": "Headers Server/X-Powered-By revelam software e versão, ajudando a cruzar com CVEs conhecidas.",
+    "remediation": "Remova ou generalize os headers Server e X-Powered-By.",
+    "references": [
+      "https://cwe.mitre.org/data/definitions/200.html"
+    ]
+  },
+  "requests": [
+    {
+      "method": "GET",
+      "path": [
+        "{{BaseURL}}"
+      ],
+      "matchers-condition": "and",
+      "matchers": [
+        {
+          "type": "regex",
+          "part": "header",
+          "regex": [
+            "(?im)^(server|x-powered-by|x-aspnet-version):\\s*\\S*\\d+\\.\\d+"
+          ]
+        }
+      ],
+      "extractors": [
+        {
+          "type": "header",
+          "name": "server",
+          "header": "server"
+        },
+        {
+          "type": "header",
+          "name": "x-powered-by",
+          "header": "x-powered-by"
+        }
+      ]
+    }
+  ]
+}
